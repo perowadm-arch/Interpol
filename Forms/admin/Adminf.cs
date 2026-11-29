@@ -27,8 +27,6 @@ namespace Interpol.Forms
         {
             currentView = "users";
 
-            var queryGetUsers = $"SELECT Passwords.IDUser, TitleUser, Password, COUNT(DetectiveCase.IDCase) AS Cases FROM Passwords LEFT JOIN DetectiveCase ON Passwords.IDUser = DetectiveCase.IDUser GROUP BY Passwords.IDUser, TitleUser, Password";
-
             try
             {
                 Table.DataSource = DBFunc.Select("SELECT Passwords.IDUser, TitleUser, Password, COUNT(DetectiveCase.IDCase) AS Cases FROM Passwords LEFT JOIN DetectiveCase ON Passwords.IDUser = DetectiveCase.IDUser GROUP BY Passwords.IDUser, TitleUser, Password");     
@@ -77,7 +75,35 @@ namespace Interpol.Forms
 
         private void editButton_Click(object sender, EventArgs e)
         {
+            if (Table.CurrentRow == null) return;
 
+            int id = Convert.ToInt32(Table.CurrentRow.Cells["IDUser"].Value);
+            infoform usercard = new infoform(infoform.CardMode.Edit, id);
+
+            try
+            {
+                switch (currentView)
+                {
+                    case "users":
+                        usercard.ShowDialog();
+                        if (usercard.DialogResult == DialogResult.OK)
+                        {
+                            Table.DataSource = DBFunc.Select("SELECT Passwords.IDUser, TitleUser, Password, COUNT(DetectiveCase.IDCase) AS Cases FROM Passwords LEFT JOIN DetectiveCase ON Passwords.IDUser = DetectiveCase.IDUser GROUP BY Passwords.IDUser, TitleUser, Password");
+                            Table.Columns["IDUser"].Visible = false;
+                        }
+                        break;
+                    case "criminals":
+
+                        break;
+                    case "cases":
+
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void moreButton_Click(object sender, EventArgs e)
@@ -85,7 +111,7 @@ namespace Interpol.Forms
             if (Table.CurrentRow == null) return;
 
             int id = Convert.ToInt32(Table.CurrentRow.Cells["IDUser"].Value);
-            infoform usercard = new infoform();
+            infoform usercard = new infoform(infoform.CardMode.View, id);
 
             try
             {

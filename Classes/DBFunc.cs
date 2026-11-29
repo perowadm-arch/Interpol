@@ -24,5 +24,15 @@ namespace Interpol.Classes
             return table;
         }
 
+        public static void UpdInsDel(string sql, params SqlParameter[] parameters)
+        {
+            database.openConn();
+
+            var cmd = new SqlCommand(sql, database.getConn());
+            cmd.Parameters.AddRange(parameters);
+
+            cmd.ExecuteNonQuery();
+        }
+
     }
 }
