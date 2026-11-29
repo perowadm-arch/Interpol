@@ -46,14 +46,56 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Form1.cs">
+    <Compile Include="Classes\DBConnection.cs" />
+    <Compile Include="Classes\DBFunc.cs" />
+    <Compile Include="Classes\Theme.cs" />
+    <Compile Include="Forms\admin\Adminf.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form1.Designer.cs">
-      <DependentUpon>Form1.cs</DependentUpon>
+    <Compile Include="Forms\admin\Adminf.Designer.cs">
+      <DependentUpon>Adminf.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\admin\infoform.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\admin\infoform.Designer.cs">
+      <DependentUpon>infoform.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Analyticf.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Analyticf.Designer.cs">
+      <DependentUpon>Analyticf.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Detectivef.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Detectivef.Designer.cs">
+      <DependentUpon>Detectivef.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Login.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Login.Designer.cs">
+      <DependentUpon>Login.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Patrolf.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Patrolf.Designer.cs">
+      <DependentUpon>Patrolf.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="Forms\admin\Adminf.resx">
+      <DependentUpon>Adminf.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\admin\infoform.resx">
+      <DependentUpon>infoform.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Login.resx">
+      <DependentUpon>Login.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -75,6 +117,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="bin\Debug\Images\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

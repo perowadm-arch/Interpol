@@ -8,11 +8,11 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace Interpol
+namespace Interpol.Forms
 {
-    public partial class Form1 : Form
+    public partial class Patrolf : Form
     {
-        public Form1()
+        public Patrolf()
         {
             InitializeComponent();
         }
