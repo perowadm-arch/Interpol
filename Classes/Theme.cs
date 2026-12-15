@@ -80,6 +80,9 @@ namespace Interpol.Classes
                     cmb.BackColor = InputSurface;
                     cmb.ForeColor = MilkyQuartz;
                     cmb.FlatStyle = FlatStyle.Flat;
+                    cmb.DropDownStyle = ComboBoxStyle.DropDownList;
+                    cmb.DrawMode = DrawMode.OwnerDrawFixed;
+                    cmb.DrawItem += Combo_DrawItem;
                 }
                 else if (c is Label lbl)
                 {
@@ -101,12 +104,53 @@ namespace Interpol.Classes
                     pic.SizeMode = PictureBoxSizeMode.Zoom;
                     pic.BackColor = Color.Transparent;
                 }
+                else if (c is DateTimePicker dtp)
+                {
+                    dtp.BackColor = InputSurface;
+                    dtp.ForeColor = MilkyQuartz;
+                    
+                }
+                else if (c is CheckedListBox clb)
+                {
+                    clb.BackColor = InputSurface;
+                    clb.ForeColor = MilkyQuartz;
+                    
+                }
+                else if (c is TabControl tabs)
+                {
+                    StyleTabs(tabs);
+                }
 
                 if (c.HasChildren)
                 {
                     ApplyToControls(c.Controls);
                 }
             }
+        }
+
+        private static void Combo_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+            var cmb = (ComboBox)sender;
+
+            Color backColor = InputSurface;
+            Color textColor = MilkyQuartz;
+
+            bool hovered = (e.State & DrawItemState.Selected) != 0
+                        && (e.State & DrawItemState.ComboBoxEdit) == 0;
+
+            if (hovered)
+            {
+                backColor = Electrum;
+                textColor = BlackDiamond;
+            }
+
+            using (var back = new SolidBrush(backColor))
+                e.Graphics.FillRectangle(back, e.Bounds);
+
+            TextRenderer.DrawText(e.Graphics, cmb.GetItemText(cmb.Items[e.Index]), e.Font,
+                e.Bounds, textColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
         }
 
         private static void StyleButton(Button btn)
@@ -162,19 +206,6 @@ namespace Interpol.Classes
             card.Padding = new Padding(20);
         }
 
-        //public static void CenterCard(Control card)
-        //{
-        //    Control parent = card.Parent;
-        //    if (parent == null) return;
-
-        //    Action center = () => card.Location = new Point(
-        //        (parent.ClientSize.Width - card.Width) / 2,
-        //        (parent.ClientSize.Height - card.Height) / 2);
-
-        //    center();
-        //    parent.Resize += (s, e) => center();
-        //}
-
         public static void SetLogo(PictureBox pb, string fileName = "logo.png")
         {
             pb.SizeMode = PictureBoxSizeMode.Zoom;
@@ -188,6 +219,39 @@ namespace Interpol.Classes
                 pb.Image?.Dispose();
                 pb.Image = new Bitmap(img); 
             }
+        }
+
+        private static void StyleTabs(TabControl tabs)
+        {
+            tabs.DrawMode = TabDrawMode.OwnerDrawFixed;
+            tabs.SizeMode = TabSizeMode.Fixed;
+            tabs.ItemSize = new Size(120, 32);
+
+            foreach (TabPage page in tabs.TabPages)
+            {
+                page.UseVisualStyleBackColor = false;
+                page.BackColor = CardColor;
+                page.ForeColor = MilkyQuartz;
+            }
+
+            tabs.DrawItem -= Tabs_DrawItem;
+            tabs.DrawItem += Tabs_DrawItem;
+        }
+
+        private static void Tabs_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            var tabs = (TabControl)sender;
+            bool selected = e.Index == tabs.SelectedIndex;
+
+            Color back = selected ? Electrum : InputSurface;
+            Color fore = selected ? BlackDiamond : MilkyQuartz;
+
+            using (var brush = new SolidBrush(back))
+                e.Graphics.FillRectangle(brush, e.Bounds);
+
+            TextRenderer.DrawText(e.Graphics, tabs.TabPages[e.Index].Text, FontButton,
+                e.Bounds, fore,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
     }
 }

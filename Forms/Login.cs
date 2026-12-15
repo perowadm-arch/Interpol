@@ -36,9 +36,6 @@ namespace Interpol
         {
             if (!string.IsNullOrEmpty(Password.Text))
             {
-                var queryGetRole = $"SELECT TitleUser FROM Passwords WHERE Password = '{Password.Text}'";
-
-
                 try
                 {
                     var table = DBFunc.Select(
