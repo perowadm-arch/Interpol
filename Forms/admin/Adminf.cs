@@ -1,5 +1,6 @@
 ﻿using Interpol.Classes;
 using Interpol.Forms.admin;
+using Interpol.Forms.admin.cases;
 using Interpol.Forms.admin.group;
 using System;
 using System.Collections;
@@ -9,6 +10,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.Remoting.Lifetime;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -61,22 +63,10 @@ namespace Interpol.Forms
                        OR Features LIKE @search
                        OR bc.NameCity LIKE @search
                        OR rc.NameCity LIKE @search
-                       OR EXISTS (
-                       SELECT 1 FROM CaseInfo ci
-                       INNER JOIN CrimeCase cc2 ON ci.IDCase = cc2.IDCase
-                       WHERE ci.IDCriminal = Criminal.IDCriminal AND cc2.NameCase LIKE @search)
-                       OR EXISTS (
-                       SELECT 1 FROM CriminalProfBelonging pb 
-                       INNER JOIN CriminalProf p ON pb.IDProf = p.IDProf 
-                       WHERE pb.IDCriminal = Criminal.IDCriminal AND p.NameProf LIKE @search)
-                       OR EXISTS (
-                       SELECT 1 FROM Nationality n 
-                       INNER JOIN Country co ON n.IDCountry = co.IDCountry 
-                       WHERE n.IDCriminal = Criminal.IDCriminal AND co.NameCountry LIKE @search)
-                       OR EXISTS (
-                       SELECT 1 FROM GroupingCriminals gc 
-                       INNER JOIN CriminalGroup g ON gc.IDGroup = g.IDGroup 
-                       WHERE gc.IDCriminal = Criminal.IDCriminal AND g.NameGroup LIKE @search)";
+                       OR EXISTS (SELECT 1 FROM CaseInfo ci INNER JOIN CrimeCase cc2 ON ci.IDCase = cc2.IDCase WHERE ci.IDCriminal = Criminal.IDCriminal AND cc2.NameCase LIKE @search)
+                       OR EXISTS (SELECT 1 FROM CriminalProfBelonging pb INNER JOIN CriminalProf p ON pb.IDProf = p.IDProf WHERE pb.IDCriminal = Criminal.IDCriminal AND p.NameProf LIKE @search)
+                       OR EXISTS (SELECT 1 FROM Nationality n INNER JOIN Country co ON n.IDCountry = co.IDCountry WHERE n.IDCriminal = Criminal.IDCriminal AND co.NameCountry LIKE @search)
+                       OR EXISTS (SELECT 1 FROM GroupingCriminals gc INNER JOIN CriminalGroup g ON gc.IDGroup = g.IDGroup WHERE gc.IDCriminal = Criminal.IDCriminal AND g.NameGroup LIKE @search)";
             }
 
             Table.DataSource = DBFunc.Select(queryGetCrim, new SqlParameter("@search", "%" + search + "%"));
@@ -102,6 +92,26 @@ namespace Interpol.Forms
             Table.DataSource = DBFunc.Select(queryGetGroups, new SqlParameter("@search", "%" + search + "%"));
 
             Table.Columns["IDGroup"].Visible = false;
+            Table.Visible = true;
+        }
+
+        void LoadCases(string search = "")
+        {
+            //string queryGetCases = "SELECT CrimeCase.IDCase, NameCase, CaseOpening, CaseClosing, StatusResult, NameCity, COUNT(IDCriminal) FROM CrimeCase INNER JOIN CaseInfo ON CrimeCase.IDCase = CaseInfo.IDCase INNER JOIN CrimeScene ON CrimeCase.IDCase = CrimeScene.IDCase INNER JOIN City ON CrimeScene.IDCity = City.IDCity";
+
+            string queryGetCases = "WITH cnt AS (SELECT IDCase, COUNT(IDCriminal) AS Criminals FROM CaseInfo GROUP BY IDCase)" +
+                " SELECT CrimeCase.IDCase, NameCase AS [Case name], CaseOpening AS [Case opening date], CaseClosing AS [Case cloing date], StatusResult AS [Case current status], cnt.Criminals AS [Participants] FROM CrimeCase LEFT JOIN cnt ON CrimeCase.IDCase = cnt.IDCase";
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+            queryGetCases += " WHERE NameCase LIKE @search OR StatusResult LIKE @search " +
+                    "OR EXISTS (SELECT 1 FROM Article INNER JOIN Punishment ON Article.IDArticle = Punishment.IDArticle WHERE Punishment.IDCase = CrimeCase.IDCase AND NameArticle LIKE @search) " +
+                    "OR EXISTS (SELECT 1 FROM City INNER JOIN CrimeScene ON City.IDCity = CrimeScene.IDCity WHERE CrimeScene.IDCase = CrimeCase.IDCase AND NameCity LIKE @search)";
+
+            }
+
+            Table.DataSource = DBFunc.Select(queryGetCases, new SqlParameter("@search", "%" + search + "%"));
+            Table.Columns["IDCase"].Visible = false;
             Table.Visible = true;
         }
 
@@ -150,7 +160,14 @@ namespace Interpol.Forms
         {
             currentView = "cases";
 
-
+            try
+            {
+                LoadCases();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
 
             addButton.Visible = true;
             editButton.Visible = true;
@@ -204,7 +221,9 @@ namespace Interpol.Forms
                         LoadCriminals();
                         break;
                     case "cases":
-
+                        caseform csform = new caseform(caseform.CardMode.Add, 0);
+                        csform.ShowDialog();
+                        LoadCases();
                         break;
                     case "groups":
                         infogroup groupform = new infogroup(infogroup.CardMode.Add, 0);
@@ -241,7 +260,10 @@ namespace Interpol.Forms
                         LoadCriminals();
                         break;
                     case "cases":
-
+                        int idcase = Convert.ToInt32(Table.CurrentRow.Cells["IDCase"].Value);
+                        caseform csform = new caseform(caseform.CardMode.Edit, idcase);
+                        csform.ShowDialog();
+                        LoadCases();
                         break;
                     case "groups":
                         int idgroup = Convert.ToInt32(Table.CurrentRow.Cells["IDGroup"].Value);
@@ -276,7 +298,10 @@ namespace Interpol.Forms
                         criminalcard.ShowDialog();
                         break;
                     case "cases":
-
+                        int idcase = Convert.ToInt32(Table.CurrentRow.Cells["IDCase"].Value);
+                        caseform csform = new caseform(caseform.CardMode.View, idcase);
+                        csform.ShowDialog();
+                        LoadCases();
                         break;
                     case "groups":
                         int idgroup = Convert.ToInt32(Table.CurrentRow.Cells["IDGroup"].Value);
@@ -401,7 +426,7 @@ namespace Interpol.Forms
                     LoadCriminals(text);
                     break;
                 case "cases":
-                    //LoadCases(text);
+                    LoadCases(text);
                     break;
                 case "groups":
                     LoadGroups(text);

@@ -55,6 +55,18 @@
     <Compile Include="Forms\admin\Adminf.Designer.cs">
       <DependentUpon>Adminf.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\admin\cases\caseform.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\admin\cases\caseform.Designer.cs">
+      <DependentUpon>caseform.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\admin\cases\chooseCrim2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\admin\cases\chooseCrim2.Designer.cs">
+      <DependentUpon>chooseCrim2.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\admin\criminal\groups.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -113,6 +125,12 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Forms\admin\Adminf.resx">
       <DependentUpon>Adminf.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\admin\cases\caseform.resx">
+      <DependentUpon>caseform.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\admin\cases\chooseCrim2.resx">
+      <DependentUpon>chooseCrim2.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\admin\criminal\groups.resx">
       <DependentUpon>groups.cs</DependentUpon>

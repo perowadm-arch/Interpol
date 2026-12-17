@@ -132,6 +132,22 @@ namespace Interpol.Classes
 
         }
 
+        public static bool FindCrims(int idcs, int id)
+        {
+
+            var t = DBFunc.Select("SELECT COUNT(*) FROM CaseInfo WHERE IDCase = @idcs AND IDCriminal = @id", new System.Data.SqlClient.SqlParameter("@idcs", idcs), new System.Data.SqlClient.SqlParameter("@id", id));
+
+            if (Convert.ToInt32(t.Rows[0][0]) > 0)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+
+        }
+
         public static void LoadPhoto(PictureBox pb, string fileName)
         {
             try
@@ -215,6 +231,28 @@ namespace Interpol.Classes
 
             return null;
         }
+
+        public static void SaveList(string table, string ownerCol, int ownerId, string idCol, CheckedListBox list)
+        {
+            string ids = "";
+            foreach (DataRowView item in list.CheckedItems)
+            {
+                ids += (ids == "" ? "" : ",") + item[idCol];
+            }
+            if (ids == "") { ids = "0"; }
+
+            DBFunc.UpdInsDel("DELETE FROM " + table + " WHERE " + ownerCol + " = @owner AND " + idCol + " NOT IN (" + ids + ")",
+                new SqlParameter("@owner", ownerId));
+
+            foreach (DataRowView item in list.CheckedItems)
+            {
+                DBFunc.UpdInsDel("IF NOT EXISTS (SELECT 1 FROM " + table + " WHERE " + ownerCol + " = @owner AND " + idCol + " = @x) " +
+                    "INSERT INTO " + table + " (" + ownerCol + ", " + idCol + ") VALUES (@owner, @x)",
+                    new SqlParameter("@owner", ownerId),
+                    new SqlParameter("@x", item[idCol]));
+            }
+        }
+
 
     }
 }

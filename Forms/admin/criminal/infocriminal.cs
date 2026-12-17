@@ -279,23 +279,6 @@ namespace Interpol.Forms.admin
         }
 
 
-
-        private void SaveList(string table, string idCol, CheckedListBox list)
-        {
-            string ids = "";
-            foreach (DataRowView item in list.CheckedItems)
-                ids += (ids == "" ? "" : ",") + item[idCol];
-            if (ids == "") ids = "0";
-
-            DBFunc.UpdInsDel("DELETE FROM " + table + " WHERE IDCriminal = @id AND " + idCol + " NOT IN (" + ids + ")",
-                new SqlParameter("@id", id));
-
-            foreach (DataRowView item in list.CheckedItems)
-                DBFunc.UpdInsDel("IF NOT EXISTS (SELECT 1 FROM " + table + " WHERE IDCriminal = @id AND " + idCol + " = @x) " +
-                    "INSERT INTO " + table + " (IDCriminal, " + idCol + ") VALUES (@id, @x)",
-                    new SqlParameter("@id", id), new SqlParameter("@x", item[idCol]));
-        }
-
         private void saveButton_Click(object sender, EventArgs e)
         {
             try
@@ -368,9 +351,9 @@ namespace Interpol.Forms.admin
                     id = Convert.ToInt32(res.Rows[0][0]);
                 }
 
-                SaveList("LanguageProfic", "IDLanguage", LanguageList);
-                SaveList("Nationality", "IDCountry", NationalityList);
-                SaveList("CriminalProfBelonging", "IDProf", professionList);
+                OtherFunc.SaveList("LanguageProfic", "IDCriminal", id, "IDLanguage", LanguageList);
+                OtherFunc.SaveList("Nationality", "IDCriminal", id, "IDCountry", NationalityList);
+                OtherFunc.SaveList("CriminalProfBelonging","IDCriminal", id, "IDProf", professionList);
 
                 DialogResult = DialogResult.OK;
 

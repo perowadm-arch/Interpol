@@ -313,6 +313,7 @@
             // 
             // birthdate
             // 
+            this.birthdate.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.birthdate.Location = new System.Drawing.Point(193, 58);
             this.birthdate.Name = "birthdate";
             this.birthdate.Size = new System.Drawing.Size(153, 20);
@@ -339,6 +340,7 @@
             // 
             // deathdate
             // 
+            this.deathdate.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.deathdate.Location = new System.Drawing.Point(193, 147);
             this.deathdate.Name = "deathdate";
             this.deathdate.ShowCheckBox = true;
