@@ -74,10 +74,10 @@ namespace Interpol.Forms.admin.cases
                 saveButton.Visible = true;
                 delcriminal.Visible = false;
                 addcriminal.Visible = false;
-                addArt.Visible = true;
-                delArt.Visible = true;
-                changeSt.Visible = true;
-                artsCb.Visible = true;
+                addArt.Visible = false;
+                delArt.Visible = false;
+                changeSt.Visible = false;
+                artsCb.Visible = false;
                 criminStChange.Visible = false;
             }
         }
@@ -129,7 +129,14 @@ namespace Interpol.Forms.admin.cases
 
         void LoadArticles()
         {
-            articles.DataSource = DBFunc.Select("SELECT DISTINCT Article.IDArticle, NameArticle FROM Article INNER JOIN Punishment ON Article.IDArticle = Punishment.IDArticle WHERE IDCase = @id", new SqlParameter("@id", id));
+            if (criminalsincase.CurrentRow == null)
+            {
+                articles.DataSource = null;
+                return;
+            }
+            int idcrim = Convert.ToInt32(criminalsincase.CurrentRow.Cells["IDCriminal"].Value);
+
+            articles.DataSource = DBFunc.Select("SELECT Article.IDArticle, NameArticle FROM Article INNER JOIN Punishment ON Article.IDArticle = Punishment.IDArticle WHERE IDCase = @id AND Punishment.IDCriminal = @crim", new SqlParameter("@id", id), new SqlParameter("@crim", idcrim));
 
             articles.Columns["IDArticle"].Visible = false;
         }
@@ -144,9 +151,24 @@ namespace Interpol.Forms.admin.cases
                 }
 
                 string caseName = nameCase.Text.Trim();
-                DateTime caseopen = caseOpen.Value;
+                DateTime caseopen = caseOpen.Value.Date;
                 object cc = caseClosing.Checked ? (object)caseClosing.Value.Date : DBNull.Value;
                 string statusCase = casestatus.SelectedItem.ToString().Trim();
+                if (caseClosing.Checked && caseClosing.Value.Date < caseOpen.Value.Date)
+                {
+                    MessageBox.Show("Closing date cannot be earlier than opening date");
+                    return;
+                }
+                if (statusCase == "Closed" && !caseClosing.Checked)
+                {
+                    MessageBox.Show("Set a closing date for a closed case");
+                    return;
+                }
+                if (statusCase == "Active" && caseClosing.Checked)
+                {
+                    MessageBox.Show("Active case cannot have a closing date");
+                    return;
+                }
                 if (string.IsNullOrEmpty(caseName))
                 {
                     MessageBox.Show("Enter case name");
@@ -155,8 +177,7 @@ namespace Interpol.Forms.admin.cases
 
                 if (mode == CardMode.Edit)
                 {
-                    DBFunc.UpdInsDel(
-                        "UPDATE CrimeCase SET NameCase = @name, CaseOpening = @co, CaseClosing = @cc, StatusResult = @sr WHERE IDCase = @id",
+                    DBFunc.UpdInsDel("UPDATE CrimeCase SET NameCase = @name, CaseOpening = @co, CaseClosing = @cc, StatusResult = @sr WHERE IDCase = @id",
                         new SqlParameter("@name", caseName),
                         new SqlParameter("@id", id),
                         new SqlParameter("@co", caseopen),
@@ -199,9 +220,48 @@ namespace Interpol.Forms.admin.cases
 
         private void changeSt_Click(object sender, EventArgs e)
         {
+            if (casestatus.SelectedIndex == -1)
+            {
+                MessageBox.Show("Select the status");
+                return;
+            }
+
             try
             {
+                string statusCase = casestatus.SelectedItem.ToString().Trim();
+                if (casestatus.SelectedIndex == 1)
+                {
+                    if (criminalsincase.CurrentRow == null)
+                    {
+                        MessageBox.Show("Select a criminal");
+                        return;
+                    }
 
+                    int idcrim = Convert.ToInt32(criminalsincase.CurrentRow.Cells["IDCriminal"].Value);
+
+                    chooseCrim2 chcr = new chooseCrim2(idcrim, id);
+                    chcr.ShowDialog();
+
+                    if (chcr.DialogResult != DialogResult.OK)
+                    {
+                        return;
+                    }
+                    string role = chcr.role;
+                    string result = chcr.result;
+
+                    DBFunc.UpdInsDel("UPDATE CaseInfo SET CriminalStatus = @role, StatusResultCase = @res WHERE IDCase = @case AND IDCriminal = @id", new SqlParameter("@id", idcrim), new SqlParameter("@case", id), new SqlParameter("@role", role), new SqlParameter("@res", result));
+                    DBFunc.UpdInsDel("UPDATE CrimeCase SET StatusResult = @status, CaseClosing = @cc WHERE IDCase = @case", new SqlParameter("@case", id), new SqlParameter("@status", statusCase), new SqlParameter("@cc", DateTime.Today));
+
+                    caseClosing.Checked = true;
+                    caseClosing.Value = DateTime.Today;
+                }
+                else
+                {
+                    DBFunc.UpdInsDel("UPDATE CrimeCase SET StatusResult = @status, CaseClosing = @cc WHERE IDCase = @case", new SqlParameter("@case", id), new SqlParameter("@status", statusCase), new SqlParameter("@cc", DBNull.Value));
+                    caseClosing.Checked = false;
+                }
+                LoadCriminals();
+                LoadArticles();
             }
             catch (Exception ex)
             {
@@ -247,7 +307,7 @@ namespace Interpol.Forms.admin.cases
                     int idcrim = chcr.id;
                     string role = chcr.role;
                     string result = chcr.result;
-                    if (!OtherFunc.FindCrims(id, idcrim))
+                    if (!OtherFunc.FindCrims(id,idcrim))
                     {
                         MessageBox.Show("This criminal is already in the selected case");
                         return;
@@ -300,8 +360,9 @@ namespace Interpol.Forms.admin.cases
         {
             try
             {
-                if (articles.CurrentRow == null) return;
+                if (criminalsincase.CurrentRow == null || articles.CurrentRow == null) return;
 
+                int idcrim = Convert.ToInt32(criminalsincase.CurrentRow.Cells["IDCriminal"].Value);
                 int idart = Convert.ToInt32(articles.CurrentRow.Cells["IDArticle"].Value);
 
                 if (MessageBox.Show("Remove this article from the case?", "Confirm", MessageBoxButtons.YesNo) != DialogResult.Yes)
@@ -309,7 +370,7 @@ namespace Interpol.Forms.admin.cases
                     return;
                 }
 
-                DBFunc.UpdInsDel("DELETE FROM Punishment WHERE IDCase = @case AND IDArticle = @art", new SqlParameter("@case", id), new SqlParameter("@art", idart));
+                DBFunc.UpdInsDel("DELETE FROM Punishment WHERE IDCase = @case AND IDCriminal = @crim AND IDArticle = @art", new SqlParameter("@case", id), new SqlParameter("@crim", idcrim), new SqlParameter("@art", idart));
 
                 LoadArticles();
             }
@@ -327,7 +388,7 @@ namespace Interpol.Forms.admin.cases
             {
                 int idcrim = Convert.ToInt32(criminalsincase.CurrentRow.Cells["IDCriminal"].Value);
 
-                chooseCrim2 chcr = new chooseCrim2(idcrim);
+                chooseCrim2 chcr = new chooseCrim2(idcrim, id);
 
                 chcr.ShowDialog();
 
@@ -341,8 +402,6 @@ namespace Interpol.Forms.admin.cases
                     LoadArticles();
                 }
 
-
-               
             }
             catch (Exception ex)
             {
@@ -393,6 +452,11 @@ namespace Interpol.Forms.admin.cases
         private void nameCase_TextChanged(object sender, EventArgs e)
         {
 
+        }
+
+        private void criminalsincase_SelectionChanged(object sender, EventArgs e)
+        {
+            LoadArticles();
         }
     }
 }

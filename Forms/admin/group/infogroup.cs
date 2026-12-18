@@ -59,7 +59,7 @@ namespace Interpol.Forms.admin.group
                 this.Height = 489;
                 this.cardPanel.Height = 426;
                 changePer.Visible = false;
-                saveButton.Visible = true;
+                saveButton.Visible = false;
                 delete.Visible = false;
                 addbutt.Visible = false;
             }
@@ -68,42 +68,58 @@ namespace Interpol.Forms.admin.group
 
         void LoadGroups()
         {
-            if (mode != CardMode.Add)
+            try
             {
-                var groupTable = DBFunc.Select(
-                    "SELECT NameGroup FROM CriminalGroup WHERE IDGroup = @id",
+                if (mode != CardMode.Add)
+                {
+                    var groupTable = DBFunc.Select(
+                        "SELECT NameGroup FROM CriminalGroup WHERE IDGroup = @id",
+                        new System.Data.SqlClient.SqlParameter("@id", id));
+
+                    if (groupTable.Rows.Count > 0)
+                    {
+                        groupNameTb.Text = groupTable.Rows[0]["NameGroup"].ToString();
+                    }
+                }
+
+                var t = DBFunc.Select(
+                    "SELECT Criminal.IDCriminal, FirstNameCriminal, LastNameCriminal, gc.DateStart, gc.DateEnd " +
+                    "FROM GroupingCriminals gc " +
+                    "INNER JOIN Criminal ON Criminal.IDCriminal = gc.IDCriminal " +
+                    "WHERE gc.IDGroup = @id",
                     new System.Data.SqlClient.SqlParameter("@id", id));
 
-                if (groupTable.Rows.Count > 0)
-                {
-                    groupNameTb.Text = groupTable.Rows[0]["NameGroup"].ToString();
-                }
+                dataGridView1.DataSource = t;
+                dataGridView1.Columns["IDCriminal"].Visible = false;
             }
-
-            var t = DBFunc.Select(
-                "SELECT Criminal.IDCriminal, FirstNameCriminal, LastNameCriminal, gc.DateStart, gc.DateEnd " +
-                "FROM GroupingCriminals gc " +
-                "INNER JOIN Criminal ON Criminal.IDCriminal = gc.IDCriminal " +
-                "WHERE gc.IDGroup = @id",
-                new System.Data.SqlClient.SqlParameter("@id", id));
-
-            dataGridView1.DataSource = t;
-            dataGridView1.Columns["IDCriminal"].Visible = false;
+            catch(Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void changePer_Click(object sender, EventArgs e)
         {
-            if (dataGridView1.CurrentRow == null) return;
+            try
+            {
+                if (dataGridView1.CurrentRow == null) return;
 
-            int idcrim = Convert.ToInt32(dataGridView1.CurrentRow.Cells["IDCriminal"].Value);
-            groups groupform = new groups(groups.CardMode.Edit, idcrim);
-            groupform.ShowDialog();
- 
-            LoadGroups();
+                int idcrim = Convert.ToInt32(dataGridView1.CurrentRow.Cells["IDCriminal"].Value);
+                groups groupform = new groups(groups.CardMode.Edit, idcrim);
+                groupform.ShowDialog();
+
+                LoadGroups();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void addbutt_Click(object sender, EventArgs e)
         {
+            try
+            {
                 DateTime today = DateTime.Today;
                 chooseCrim chcr = new chooseCrim(0);
                 chcr.ShowDialog();
@@ -124,48 +140,78 @@ namespace Interpol.Forms.admin.group
                 }
 
                 LoadGroups();
-            
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void saveButton_Click(object sender, EventArgs e)
         {
-            string groupName = groupNameTb.Text.Trim();
-            if (string.IsNullOrEmpty(groupName))
+            try
             {
-                MessageBox.Show("Enter group name");
-                return;
-            }
+                string groupName = groupNameTb.Text.Trim();
+                if (string.IsNullOrEmpty(groupName))
+                {
+                    MessageBox.Show("Enter group name");
+                    return;
+                }
 
-            if (mode == CardMode.Edit)
-            {
-                DBFunc.UpdInsDel(
-                    "UPDATE CriminalGroup SET NameGroup = @name WHERE IDGroup = @id",
+                if (mode == CardMode.Edit)
+                {
+                    var exists = DBFunc.Select("SELECT IDGroup FROM CriminalGroup WHERE NameGroup = @name AND IDGroup <> @id",
                     new System.Data.SqlClient.SqlParameter("@name", groupName),
                     new System.Data.SqlClient.SqlParameter("@id", id));
 
-                DialogResult = DialogResult.OK;
-                Close();
-            }
-            else if (mode == CardMode.Add)
-            {
+                    if (exists.Rows.Count > 0)
+                    {
+                        MessageBox.Show("Group with this name already exists");
+                        return;
+                    }
 
-                DBFunc.UpdInsDel("INSERT INTO CriminalGroup (NameGroup) VALUES (@name)", new System.Data.SqlClient.SqlParameter("@name", groupName));
+                    DBFunc.UpdInsDel(
+                        "UPDATE CriminalGroup SET NameGroup = @name WHERE IDGroup = @id",
+                        new System.Data.SqlClient.SqlParameter("@name", groupName),
+                        new System.Data.SqlClient.SqlParameter("@id", id));
 
-                DataTable res = DBFunc.Select("SELECT MAX(IDGroup) FROM CriminalGroup");
-                id = Convert.ToInt32(res.Rows[0][0]);
-
-                this.Hide();
-                using (infogroup groupform = new infogroup(infogroup.CardMode.Edit, id))
-                {
-                    groupform.ShowDialog();
+                    DialogResult = DialogResult.OK;
+                    Close();
                 }
-                this.DialogResult = DialogResult.OK;
-                this.Close();
+                else if (mode == CardMode.Add)
+                {
+                    var exists = DBFunc.Select("SELECT IDGroup FROM CriminalGroup WHERE NameGroup = @name",
+                    new System.Data.SqlClient.SqlParameter("@name", groupName));
+
+                    if (exists.Rows.Count > 0)
+                    {
+                        MessageBox.Show("Group with this name already exists");
+                        return;
+                    }
+                    DBFunc.UpdInsDel("INSERT INTO CriminalGroup (NameGroup) VALUES (@name)", new System.Data.SqlClient.SqlParameter("@name", groupName));
+
+                    DataTable res = DBFunc.Select("SELECT MAX(IDGroup) FROM CriminalGroup");
+                    id = Convert.ToInt32(res.Rows[0][0]);
+
+                    this.Hide();
+                    using (infogroup groupform = new infogroup(infogroup.CardMode.Edit, id))
+                    {
+                        groupform.ShowDialog();
+                    }
+                    this.DialogResult = DialogResult.OK;
+                    this.Close();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
             }
         }
 
         private void delete_Click(object sender, EventArgs e)
         {
+            try
+            {
                 if (dataGridView1.CurrentRow == null) return;
 
                 int idcrim = Convert.ToInt32(dataGridView1.CurrentRow.Cells["IDCriminal"].Value);
@@ -180,7 +226,11 @@ namespace Interpol.Forms.admin.group
                     new System.Data.SqlClient.SqlParameter("@id", idcrim));
 
                 LoadGroups();
-
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)

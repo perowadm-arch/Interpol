@@ -58,29 +58,45 @@ namespace Interpol.Forms.admin
 
         void LoadData()
         {
-            var t = DBFunc.Select("SELECT TitleUser, Password FROM Passwords WHERE IDUser = @id", new SqlParameter("@id", id));
-
-            if (t.Rows.Count == 0) return;
-
-            string role = t.Rows[0]["TitleUser"].ToString().Trim();
-            comboBox1.SelectedItem = role;
-            textBox1.Text = t.Rows[0]["Password"].ToString();
-
-            if (role == "Detective")
+            try
             {
-                LoadCases();
+                var t = DBFunc.Select("SELECT TitleUser, Password FROM Passwords WHERE IDUser = @id", new SqlParameter("@id", id));
+
+                if (t.Rows.Count == 0) return;
+
+                string role = t.Rows[0]["TitleUser"].ToString().Trim();
+                comboBox1.SelectedItem = role;
+                textBox1.Text = t.Rows[0]["Password"].ToString();
+
+                if (role == "Detective")
+                {
+                    LoadCases();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
             }
         }
 
         void LoadCases()
         {
-            Cases.DataSource = DBFunc.Select("SELECT NameCase AS [Case name],CaseOpening AS [Case opening date], CaseClosing AS [Case closing date], StatusResult AS [Current case status] FROM DetectiveCase INNER JOIN CrimeCase ON DetectiveCase.IDCase = CrimeCase.IDCase WHERE DetectiveCase.IDUser = @id", new SqlParameter("@id", id));
-            Cases.Visible = true;
-            labelCases.Visible = true;
+            try
+            {
+                Cases.DataSource = DBFunc.Select("SELECT CrimeCase.IDCase, NameCase AS [Case name],CaseOpening AS [Case opening date], CaseClosing AS [Case closing date], StatusResult AS [Current case status] FROM DetectiveCase INNER JOIN CrimeCase ON DetectiveCase.IDCase = CrimeCase.IDCase WHERE DetectiveCase.IDUser = @id", new SqlParameter("@id", id));
+                Cases.Columns["IDCase"].Visible = false;
+                Cases.Visible = true;
+                labelCases.Visible = true;
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (comboBox1.SelectedItem == null) return;
             if ((comboBox1.SelectedItem.ToString() == "Detective"))
             {
                 if ((mode != CardMode.View)) {
@@ -133,31 +149,53 @@ namespace Interpol.Forms.admin
                     MessageBox.Show("Choose a role");
                     return;
                 }
+                
+                string role = comboBox1.SelectedItem.ToString();
+                string pass = textBox1.Text.Trim();
+
+                if (string.IsNullOrWhiteSpace(pass))
+                {
+                    MessageBox.Show("Enter the password");
+                    return;
+                }
 
                 if (mode == CardMode.Edit)
                 {
-                    if (string.IsNullOrWhiteSpace(textBox1.Text))
+                    var exists = DBFunc.Select("SELECT IDUser FROM Passwords WHERE Password = @pass AND IDUser <> @id",
+                    new SqlParameter("@pass", pass),
+                    new SqlParameter("@id", id));
+
+                    if (exists.Rows.Count > 0)
                     {
-                        MessageBox.Show("Enter the password");
+                        MessageBox.Show("This password is already used");
                         return;
                     }
 
                     DBFunc.UpdInsDel(
                     "UPDATE Passwords SET TitleUser = @role, Password = @pass WHERE IDUser = @id",
-                    new SqlParameter("@role", comboBox1.SelectedItem.ToString()),
-                    new SqlParameter("@pass", textBox1.Text),
+                    new SqlParameter("@role", role),
+                    new SqlParameter("@pass", pass),
                     new SqlParameter("@id", id));
+
+                    if (role != "Detective")
+                    {
+                        DBFunc.UpdInsDel("DELETE FROM DetectiveCase WHERE IDUser = @id", new SqlParameter("@id", id));
+                        Cases.Visible = false;
+                        labelCases.Visible = false;
+                    }
 
                     DialogResult = DialogResult.OK;
                 }
                 else if(mode == CardMode.Add)
                 {
-                    if (string.IsNullOrWhiteSpace(textBox1.Text))
+                    var exists = DBFunc.Select("SELECT IDUser FROM Passwords WHERE Password = @pass",
+                    new SqlParameter("@pass", pass));
+
+                    if (exists.Rows.Count > 0)
                     {
-                        MessageBox.Show("Enter the password");
+                        MessageBox.Show("This password is already used");
                         return;
                     }
-
                     if (comboBox1.SelectedItem.ToString() == "Detective")
                     {
                         if (chooseCase.SelectedItem == null)
@@ -169,9 +207,9 @@ namespace Interpol.Forms.admin
                         DBFunc.UpdInsDel(
                         "INSERT INTO Passwords (TitleUser, Password) VALUES (@role, @pass)",
                         new SqlParameter("@role", comboBox1.SelectedItem.ToString()),
-                        new SqlParameter("@pass", textBox1.Text));
+                        new SqlParameter("@pass", textBox1.Text.Trim()));
 
-                        var i = DBFunc.Select("SELECT IDUser FROM Passwords WHERE Password = @pass", new SqlParameter("@pass", textBox1.Text));
+                        var i = DBFunc.Select("SELECT MAX(IDUser) FROM Passwords");
 
                         int newid = Convert.ToInt32(i.Rows[0]["IDUser"]);
 
@@ -187,7 +225,7 @@ namespace Interpol.Forms.admin
                         DBFunc.UpdInsDel(
                         "INSERT INTO Passwords (TitleUser, Password) VALUES (@role, @pass)",
                         new SqlParameter("@role", comboBox1.SelectedItem.ToString()),
-                        new SqlParameter("@pass", textBox1.Text));
+                        new SqlParameter("@pass", textBox1.Text.Trim()));
 
                     }
 
@@ -215,14 +253,36 @@ namespace Interpol.Forms.admin
         {
             try
             {
+                if (Cases.CurrentRow == null)
+                {
+                    MessageBox.Show("Select a case to replace");
+                    return;
+                }
                 if (chooseCase.SelectedItem == null)
                 {
-                    MessageBox.Show("Choose the case");
+                    MessageBox.Show("Choose the new case");
                     return;
                 }
 
-                DBFunc.UpdInsDel(
-                "UPDATE DetectiveCase SET IDCase = @idcase WHERE IDUser = @id",
+                int oldCaseId = Convert.ToInt32(Cases.CurrentRow.Cells["IDCase"].Value);
+                int newCaseId = Convert.ToInt32(chooseCase.SelectedValue);
+
+                if (oldCaseId == newCaseId)
+                {
+                    return;
+                }
+
+                var exists = DBFunc.Select("SELECT IDCase FROM DetectiveCase WHERE IDUser = @id AND IDCase = @idcase",
+                new SqlParameter("@id", id),
+                new SqlParameter("@idcase", newCaseId));
+
+                if (exists.Rows.Count > 0)
+                {
+                    MessageBox.Show("This case is already assigned to this detective");
+                    return;
+                }
+
+                DBFunc.UpdInsDel("UPDATE DetectiveCase SET IDCase = @idcase WHERE IDUser = @id",
                 new SqlParameter("@id", id),
                 new SqlParameter("@idcase", chooseCase.SelectedValue));
 
@@ -243,11 +303,18 @@ namespace Interpol.Forms.admin
                     MessageBox.Show("Choose the case");
                     return;
                 }
+                var exists = DBFunc.Select("SELECT IDCase FROM DetectiveCase WHERE IDUser = @id AND IDCase = @idcase",
+                new SqlParameter("@id", id),
+                new SqlParameter("@idcase", chooseCase.SelectedValue));
 
-                DBFunc.UpdInsDel(
-                            "INSERT INTO DetectiveCase (IDUser, IDCase) VALUES (@id, @idcase)",
-                            new SqlParameter("@id", id),
-                            new SqlParameter("@idcase", chooseCase.SelectedValue));
+                if (exists.Rows.Count > 0)
+                {
+                    MessageBox.Show("This case is already assigned to this detective");
+                    return;
+                }
+                DBFunc.UpdInsDel("INSERT INTO DetectiveCase (IDUser, IDCase) VALUES (@id, @idcase)",
+                new SqlParameter("@id", id),
+                new SqlParameter("@idcase", chooseCase.SelectedValue));
 
                 LoadCases();
             }

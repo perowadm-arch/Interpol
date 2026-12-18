@@ -100,7 +100,7 @@ namespace Interpol.Forms
             //string queryGetCases = "SELECT CrimeCase.IDCase, NameCase, CaseOpening, CaseClosing, StatusResult, NameCity, COUNT(IDCriminal) FROM CrimeCase INNER JOIN CaseInfo ON CrimeCase.IDCase = CaseInfo.IDCase INNER JOIN CrimeScene ON CrimeCase.IDCase = CrimeScene.IDCase INNER JOIN City ON CrimeScene.IDCity = City.IDCity";
 
             string queryGetCases = "WITH cnt AS (SELECT IDCase, COUNT(IDCriminal) AS Criminals FROM CaseInfo GROUP BY IDCase)" +
-                " SELECT CrimeCase.IDCase, NameCase AS [Case name], CaseOpening AS [Case opening date], CaseClosing AS [Case cloing date], StatusResult AS [Case current status], cnt.Criminals AS [Participants] FROM CrimeCase LEFT JOIN cnt ON CrimeCase.IDCase = cnt.IDCase";
+                " SELECT CrimeCase.IDCase, NameCase AS [Case name], CaseOpening AS [Case opening date], CaseClosing AS [Case closing date], StatusResult AS [Case current status], cnt.Criminals AS [Participants] FROM CrimeCase LEFT JOIN cnt ON CrimeCase.IDCase = cnt.IDCase";
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -361,7 +361,19 @@ namespace Interpol.Forms
                         LoadCriminals();
                         break;
                     case "cases":
+                        int idcase = Convert.ToInt32(Table.CurrentRow.Cells["IDCase"].Value);
+                        if (MessageBox.Show("Delete this case?", "Confirm", MessageBoxButtons.YesNo) != DialogResult.Yes)
+                        {
+                            return;
+                        }
 
+                        DBFunc.UpdInsDel("DELETE FROM Punishment WHERE IDCase = @id", new SqlParameter("@id", idcase));
+                        DBFunc.UpdInsDel("DELETE FROM CaseInfo WHERE IDCase = @id", new SqlParameter("@id", idcase));
+                        DBFunc.UpdInsDel("DELETE FROM CrimeScene WHERE IDCase = @id", new SqlParameter("@id", idcase));
+                        DBFunc.UpdInsDel("DELETE FROM DetectiveCase WHERE IDCase = @id", new SqlParameter("@id", idcase));
+                        DBFunc.UpdInsDel("DELETE FROM CrimeCase WHERE IDCase = @id", new SqlParameter("@id", idcase));
+
+                        LoadCases();
                         break;
                     case "groups":
                         int idgroup = Convert.ToInt32(Table.CurrentRow.Cells["IDGroup"].Value);

@@ -18,7 +18,7 @@ namespace Interpol.Forms.admin.group
         public string role;
         public string result;
 
-        public chooseCrim2(int id)
+        public chooseCrim2(int id, int idcase = 0)
         {
             InitializeComponent();
 
@@ -32,11 +32,30 @@ namespace Interpol.Forms.admin.group
                 queryGetCrim += "WHERE IDCriminal = @id";
             }
 
-            chcrimdb.DataSource = DBFunc.Select(queryGetCrim, new SqlParameter("@id", id));
-            
-            chcrimdb.Columns["IDCriminal"].Visible = false;
-            criminalsRole.Items.AddRange(new object[] { "Suspect", "Accomplice", "Organizer" });
-            ctatusresCase.Items.AddRange(new object[] { "Released", "Imprisoned", "Pending" });
+            try
+            {
+                chcrimdb.DataSource = DBFunc.Select(queryGetCrim, new SqlParameter("@id", id));
+
+                chcrimdb.Columns["IDCriminal"].Visible = false;
+                criminalsRole.Items.AddRange(new object[] { "Suspect", "Accomplice", "Organizer" });
+                ctatusresCase.Items.AddRange(new object[] { "Released", "Imprisoned", "Pending" });
+
+                if (id != 0 && idcase != 0)
+                {
+                    var t = DBFunc.Select("SELECT CriminalStatus, StatusResultCase FROM CaseInfo WHERE IDCriminal = @crim AND IDCase = @case",
+                    new SqlParameter("@crim", id),
+                    new SqlParameter("@case", idcase));
+
+                    if (t.Rows.Count > 0)
+                    {
+                        criminalsRole.SelectedItem = t.Rows[0]["CriminalStatus"].ToString().Trim();
+                        ctatusresCase.SelectedItem = t.Rows[0]["StatusResultCase"].ToString().Trim();
+                    }
+                }
+            }
+            catch(Exception ex) {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void chcrimdb_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -46,6 +65,7 @@ namespace Interpol.Forms.admin.group
 
         private void choose_Click(object sender, EventArgs e)
         {
+            if (chcrimdb.CurrentRow == null) return;
             if (criminalsRole.SelectedItem == null || ctatusresCase.SelectedItem == null)
             {
                 MessageBox.Show("Choose role and status");

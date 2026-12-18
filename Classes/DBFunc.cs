@@ -57,7 +57,7 @@ namespace Interpol.Classes
 
                 if (c is System.Windows.Forms.TextBox txt)
                 {
-                    if (string.IsNullOrEmpty(c.Text))
+                    if (string.IsNullOrWhiteSpace(c.Text))
                     {
                         MessageBox.Show("Fill in all fields: " + c.Name);
                         return false;

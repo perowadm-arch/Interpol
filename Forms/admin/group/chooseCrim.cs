@@ -22,10 +22,16 @@ namespace Interpol.Forms.admin.group
             Theme.Apply(this);
             this.id = id;
 
-            var t = DBFunc.Select("SELECT IDCriminal, FirstNameCriminal, LastNameCriminal FROM Criminal");
-            chcrimdb.DataSource = t;
-            chcrimdb.Columns["IDCriminal"].Visible = false;
-
+            try
+            {
+                var t = DBFunc.Select("SELECT IDCriminal, FirstNameCriminal, LastNameCriminal FROM Criminal");
+                chcrimdb.DataSource = t;
+                chcrimdb.Columns["IDCriminal"].Visible = false;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void chcrimdb_CellContentClick(object sender, DataGridViewCellEventArgs e)

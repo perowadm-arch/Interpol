@@ -34,7 +34,7 @@ namespace Interpol
 
         private void Loginbutton_Click(object sender, EventArgs e)
         {
-            if (!string.IsNullOrEmpty(Password.Text))
+            if (!string.IsNullOrWhiteSpace(Password.Text))
             {
                 try
                 {

@@ -37,6 +37,9 @@ namespace Interpol.Forms.admin.criminal
                 this.Height = 365;
                 this.cardPanel.Height = 302;
                 Text = "Information";
+                delete.Visible = false;
+                saveButton.Visible = false ;
+                addbutt.Visible = false;
             }
             else if (mode == CardMode.Edit)
             {
@@ -45,6 +48,7 @@ namespace Interpol.Forms.admin.criminal
                 this.cardPanel.Height = 414;
                 Text = "Edit";
                 saveButton.Visible = true;
+                delete.Visible = true;
                 addbutt.Visible = true;
                 label1.Visible = true;
                 label2.Visible = true;
@@ -59,8 +63,15 @@ namespace Interpol.Forms.admin.criminal
 
         void LoadGroups()
         {
-            dataGridView1.DataSource = DBFunc.Select("SELECT g.IDGroup, g.NameGroup AS [Group], gc.DateStart AS [From], gc.DateEnd AS [To] FROM GroupingCriminals gc INNER JOIN CriminalGroup g ON gc.IDGroup = g.IDGroup WHERE gc.IDCriminal = @id", new System.Data.SqlClient.SqlParameter("@id", id));
-            dataGridView1.Columns["IDGroup"].Visible = false;
+            try
+            {
+                dataGridView1.DataSource = DBFunc.Select("SELECT g.IDGroup, g.NameGroup AS [Group], gc.DateStart AS [From], gc.DateEnd AS [To] FROM GroupingCriminals gc INNER JOIN CriminalGroup g ON gc.IDGroup = g.IDGroup WHERE gc.IDCriminal = @id", new System.Data.SqlClient.SqlParameter("@id", id));
+                dataGridView1.Columns["IDGroup"].Visible = false;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         
@@ -72,13 +83,33 @@ namespace Interpol.Forms.admin.criminal
 
         private void saveButton_Click(object sender, EventArgs e)
         {
-            if (NameGroup.SelectedValue == null) return;
+            try
+            {
+                if (NameGroup.SelectedValue == null) return;
+                int idgr = Convert.ToInt32(NameGroup.SelectedValue);
+                if (OtherFunc.FindGroups(idgr, id))
+                {
+                    MessageBox.Show("This criminal is not in the selected group");
+                    return;
+                }
+                if (toDate.Checked && fromDate.Value.Date > toDate.Value.Date)
+                {
+                    MessageBox.Show("Starting date cannot be later than ending date");
+                    return;
+                }
 
-            DBFunc.UpdInsDel("UPDATE GroupingCriminals SET DateStart = @start, DateEnd = @end WHERE IDGroup = @idgr AND IDCriminal = @id", new System.Data.SqlClient.SqlParameter("@idgr", NameGroup.SelectedValue), new System.Data.SqlClient.SqlParameter("@id", id), new System.Data.SqlClient.SqlParameter("@start", fromDate.Value.Date), new System.Data.SqlClient.SqlParameter("@end", toDate.Value.Date));
+                object end = toDate.Checked ? (object)toDate.Value.Date : DBNull.Value;
 
-            LoadGroups();
+                DBFunc.UpdInsDel("UPDATE GroupingCriminals SET DateStart = @start, DateEnd = @end WHERE IDGroup = @idgr AND IDCriminal = @id", new System.Data.SqlClient.SqlParameter("@idgr", NameGroup.SelectedValue), new System.Data.SqlClient.SqlParameter("@id", id), new System.Data.SqlClient.SqlParameter("@start", fromDate.Value.Date), new System.Data.SqlClient.SqlParameter("@end", end));
 
-            DialogResult = DialogResult.OK;
+                LoadGroups();
+
+                DialogResult = DialogResult.OK;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         public void NameGroup_TextChanged(object sender, EventArgs e)
@@ -114,47 +145,70 @@ namespace Interpol.Forms.admin.criminal
 
             if (row.Cells["To"].Value != DBNull.Value)
             {
+                toDate.Checked = true;
                 toDate.Value = Convert.ToDateTime(row.Cells["To"].Value).Date;
+            }
+            else
+            {
+                toDate.Checked = false;
             }
         }
 
         private void addbutt_Click(object sender, EventArgs e)
         {
-            if (NameGroup.SelectedValue == null) return;
-            int idgr = Convert.ToInt32(NameGroup.SelectedValue);
-
-            if (!OtherFunc.FindGroups(idgr, id))
+            try
             {
-                MessageBox.Show("This criminal is already in the selected group");
-                return;
-            }
+                if (NameGroup.SelectedValue == null) return;
+                if (toDate.Checked && fromDate.Value.Date > toDate.Value.Date)
+                {
+                    MessageBox.Show("Starting date cannot be later than ending date");
+                    return;
+                }
+                int idgr = Convert.ToInt32(NameGroup.SelectedValue);
 
+                if (!OtherFunc.FindGroups(idgr, id))
+                {
+                    MessageBox.Show("This criminal is already in the selected group");
+                    return;
+                }
+                object end = toDate.Checked ? (object)toDate.Value.Date : DBNull.Value;
                 DBFunc.UpdInsDel("INSERT INTO GroupingCriminals (IDCriminal, IDGroup, DateStart, DateEnd) VALUES (@id, @idgr, @start, @end)",
         new System.Data.SqlClient.SqlParameter("@id", id),
         new System.Data.SqlClient.SqlParameter("@idgr", NameGroup.SelectedValue),
         new System.Data.SqlClient.SqlParameter("@start", fromDate.Value.Date),
-        new System.Data.SqlClient.SqlParameter("@end", toDate.Value.Date));
+        new System.Data.SqlClient.SqlParameter("@end", end));
 
                 LoadGroups();
-
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void delete_Click(object sender, EventArgs e)
         {
-            if (dataGridView1.CurrentRow == null) return;
-
-            int idgr = Convert.ToInt32(dataGridView1.CurrentRow.Cells["IDGroup"].Value);
-
-            if (MessageBox.Show("Remove this criminal from the group?", "Confirm", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            try
             {
-                return;
+                if (dataGridView1.CurrentRow == null) return;
+
+                int idgr = Convert.ToInt32(dataGridView1.CurrentRow.Cells["IDGroup"].Value);
+
+                if (MessageBox.Show("Remove this criminal from the group?", "Confirm", MessageBoxButtons.YesNo) != DialogResult.Yes)
+                {
+                    return;
+                }
+
+                DBFunc.UpdInsDel("DELETE FROM GroupingCriminals WHERE IDGroup = @idgr AND IDCriminal = @id",
+                    new System.Data.SqlClient.SqlParameter("@idgr", idgr),
+                    new System.Data.SqlClient.SqlParameter("@id", id));
+
+                LoadGroups();
             }
-
-            DBFunc.UpdInsDel("DELETE FROM GroupingCriminals WHERE IDGroup = @idgr AND IDCriminal = @id",
-                new System.Data.SqlClient.SqlParameter("@idgr", idgr),
-                new System.Data.SqlClient.SqlParameter("@id", id));
-
-            LoadGroups();
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
     }
 }

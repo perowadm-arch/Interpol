@@ -121,7 +121,7 @@ namespace Interpol.Forms.admin
                 {
                     for (int i = 0; i < LanguageList.Items.Count; i++)
                     {
-                        if (LanguageList.GetItemText(LanguageList.Items[i]) == row["NameLanguage"].ToString())
+                        if (LanguageList.GetItemText(LanguageList.Items[i]) == row["NameLanguage"].ToString().Trim())
                         {
                             LanguageList.SetItemChecked(i, true);
                         }
@@ -131,7 +131,7 @@ namespace Interpol.Forms.admin
                 {
                     for (int i = 0; i < NationalityList.Items.Count; i++)
                     {
-                        if (NationalityList.GetItemText(NationalityList.Items[i]) == row["NameCountry"].ToString())
+                        if (NationalityList.GetItemText(NationalityList.Items[i]) == row["NameCountry"].ToString().Trim())
                         {
                             NationalityList.SetItemChecked(i, true);
                         }
@@ -141,7 +141,7 @@ namespace Interpol.Forms.admin
                 {
                     for (int i = 0; i < professionList.Items.Count; i++)
                     {
-                        if (professionList.GetItemText(professionList.Items[i]) == row["NameProf"].ToString())
+                        if (professionList.GetItemText(professionList.Items[i]) == row["NameProf"].ToString().Trim())
                         {
                             professionList.SetItemChecked(i, true);
                         }
@@ -176,7 +176,105 @@ namespace Interpol.Forms.admin
             groupList.DataSource = DBFunc.Select("SELECT g.NameGroup FROM GroupingCriminals gc INNER JOIN CriminalGroup g ON gc.IDGroup = g.IDGroup WHERE gc.IDCriminal = @id", new System.Data.SqlClient.SqlParameter("@id", id));
         }
 
+        bool SaveCriminal()
+        {
+            try
+            {
+                if (!OtherFunc.CheckFilled(this, middleName, textBox1, Features, ArchiveReas, professionList, groupList))
+                {
+                    return false;
+                }
 
+                int h;
+
+                if (!int.TryParse(height.Text, out h) || h < 50 || h > 250)
+                {
+                    MessageBox.Show("Incorrect height value");
+                    return false;
+                }
+                if (birthdate.Value.Date > DateTime.Today)
+                {
+                    MessageBox.Show("Birth date cannot be in the future");
+                    return false;
+                }
+                if (deathdate.Checked && deathdate.Value.Date < birthdate.Value.Date)
+                {
+                    MessageBox.Show("Death date cannot be earlier than birth date");
+                    return false;
+                }
+                if (deathdate.Checked && deathdate.Value.Date > DateTime.Today)
+                {
+                    MessageBox.Show("Death date cannot be in the future");
+                    return false;
+                }
+
+                object mn = string.IsNullOrWhiteSpace(middleName.Text) ? (object)DBNull.Value : middleName.Text;
+                object nn = string.IsNullOrWhiteSpace(textBox1.Text) ? (object)DBNull.Value : textBox1.Text;
+                object ft = string.IsNullOrWhiteSpace(Features.Text) ? (object)DBNull.Value : Features.Text;
+                object ar = string.IsNullOrWhiteSpace(ArchiveReas.Text) ? (object)DBNull.Value : ArchiveReas.Text;
+                object dd = deathdate.Checked ? (object)deathdate.Value.Date : DBNull.Value;
+                object pl = string.IsNullOrWhiteSpace(currentPhoto) ? (object)DBNull.Value : currentPhoto;
+
+                if (mode == CardMode.Edit)
+                {
+                    DBFunc.UpdInsDel(
+                        "UPDATE Criminal SET FirstNameCriminal = @fn, MiddleNameCriminal = @mn, LastNameCriminal = @ln, " +
+                        "NicknameCriminal = @nn, BirthDate = @bd, DeathDate = @dd, Features = @ft, EyesColor = @ec, " +
+                        "HairColor = @hc, Height = @h, IDBirthCity = @bc, IDLastResidenceCity = @rc, isArchived = @ar, " +
+                        "PhotoLink = @pl WHERE IDCriminal = @id",
+                        new SqlParameter("@fn", firstName.Text),
+                        new SqlParameter("@mn", mn),
+                        new SqlParameter("@ln", lastName.Text),
+                        new SqlParameter("@nn", nn),
+                        new SqlParameter("@bd", birthdate.Value.Date),
+                        new SqlParameter("@dd", dd),
+                        new SqlParameter("@ft", ft),
+                        new SqlParameter("@ec", eyeCol.Text),
+                        new SqlParameter("@hc", hairCol.Text),
+                        new SqlParameter("@h", h),
+                        new SqlParameter("@bc", birthCity.SelectedValue),
+                        new SqlParameter("@rc", lastRes.SelectedValue),
+                        new SqlParameter("@ar", ar),
+                        new SqlParameter("@pl", pl),
+                        new SqlParameter("@id", id));
+                }
+                else if (mode == CardMode.Add)
+                {
+                    DBFunc.UpdInsDel(
+                        "INSERT INTO Criminal (FirstNameCriminal, MiddleNameCriminal, LastNameCriminal, NicknameCriminal, " +
+                        "BirthDate, DeathDate, Features, EyesColor, HairColor, Height, IDBirthCity, IDLastResidenceCity, isArchived, PhotoLink) " +
+                        "VALUES (@fn, @mn, @ln, @nn, @bd, @dd, @ft, @ec, @hc, @h, @bc, @rc, @ar, @pl);",
+                        new SqlParameter("@fn", firstName.Text),
+                        new SqlParameter("@mn", mn),
+                        new SqlParameter("@ln", lastName.Text),
+                        new SqlParameter("@nn", nn),
+                        new SqlParameter("@bd", birthdate.Value.Date),
+                        new SqlParameter("@dd", dd),
+                        new SqlParameter("@ft", ft),
+                        new SqlParameter("@ec", eyeCol.Text),
+                        new SqlParameter("@hc", hairCol.Text),
+                        new SqlParameter("@h", h),
+                        new SqlParameter("@bc", birthCity.SelectedValue),
+                        new SqlParameter("@rc", lastRes.SelectedValue),
+                        new SqlParameter("@ar", ar),
+                        new SqlParameter("@pl", pl));
+
+                    DataTable res = DBFunc.Select("SELECT MAX(IDCriminal) FROM Criminal");
+                    id = Convert.ToInt32(res.Rows[0][0]);
+                }
+
+                OtherFunc.SaveList("LanguageProfic", "IDCriminal", id, "IDLanguage", LanguageList);
+                OtherFunc.SaveList("Nationality", "IDCriminal", id, "IDCountry", NationalityList);
+                OtherFunc.SaveList("CriminalProfBelonging", "IDCriminal", id, "IDProf", professionList);
+
+                return true;
+
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
 
         private void pictureBox1_Click(object sender, EventArgs e)
         {
@@ -281,86 +379,9 @@ namespace Interpol.Forms.admin
 
         private void saveButton_Click(object sender, EventArgs e)
         {
-            try
+            if (SaveCriminal())
             {
-               if (!OtherFunc.CheckFilled(this, middleName, textBox1, Features, ArchiveReas, professionList, groupList))
-               {
-                    return;  
-               }
-
-                int h;
-
-                if (!int.TryParse(height.Text, out h))
-                {
-                    MessageBox.Show("Height must be a number");
-                    return;
-                }
-
-                object mn = string.IsNullOrWhiteSpace(middleName.Text) ? (object)DBNull.Value : middleName.Text;
-                object nn = string.IsNullOrWhiteSpace(textBox1.Text) ? (object)DBNull.Value : textBox1.Text;
-                object ft = string.IsNullOrWhiteSpace(Features.Text) ? (object)DBNull.Value : Features.Text;
-                object ar = string.IsNullOrWhiteSpace(ArchiveReas.Text) ? (object)DBNull.Value : ArchiveReas.Text;
-                object dd = deathdate.Checked ? (object)deathdate.Value.Date : DBNull.Value;
-                object pl = string.IsNullOrWhiteSpace(currentPhoto) ? (object)DBNull.Value : currentPhoto;
-
-                if (mode == CardMode.Edit)
-                {
-                    DBFunc.UpdInsDel(
-                        "UPDATE Criminal SET FirstNameCriminal = @fn, MiddleNameCriminal = @mn, LastNameCriminal = @ln, " +
-                        "NicknameCriminal = @nn, BirthDate = @bd, DeathDate = @dd, Features = @ft, EyesColor = @ec, " +
-                        "HairColor = @hc, Height = @h, IDBirthCity = @bc, IDLastResidenceCity = @rc, isArchived = @ar, " +
-                        "PhotoLink = @pl WHERE IDCriminal = @id",
-                        new SqlParameter("@fn", firstName.Text),
-                        new SqlParameter("@mn", mn),
-                        new SqlParameter("@ln", lastName.Text),
-                        new SqlParameter("@nn", nn),
-                        new SqlParameter("@bd", birthdate.Value.Date),
-                        new SqlParameter("@dd", dd),
-                        new SqlParameter("@ft", ft),
-                        new SqlParameter("@ec", eyeCol.Text),
-                        new SqlParameter("@hc", hairCol.Text),
-                        new SqlParameter("@h", h),
-                        new SqlParameter("@bc", birthCity.SelectedValue),
-                        new SqlParameter("@rc", lastRes.SelectedValue),
-                        new SqlParameter("@ar", ar),
-                        new SqlParameter("@pl", pl),
-                        new SqlParameter("@id", id));
-                }
-                else if (mode == CardMode.Add)
-                {
-                    DBFunc.UpdInsDel(
-                        "INSERT INTO Criminal (FirstNameCriminal, MiddleNameCriminal, LastNameCriminal, NicknameCriminal, " +
-                        "BirthDate, DeathDate, Features, EyesColor, HairColor, Height, IDBirthCity, IDLastResidenceCity, isArchived, PhotoLink) " +
-                        "VALUES (@fn, @mn, @ln, @nn, @bd, @dd, @ft, @ec, @hc, @h, @bc, @rc, @ar, @pl);",
-                        new SqlParameter("@fn", firstName.Text),
-                        new SqlParameter("@mn", mn),
-                        new SqlParameter("@ln", lastName.Text),
-                        new SqlParameter("@nn", nn),
-                        new SqlParameter("@bd", birthdate.Value.Date),
-                        new SqlParameter("@dd", dd),
-                        new SqlParameter("@ft", ft),
-                        new SqlParameter("@ec", eyeCol.Text),
-                        new SqlParameter("@hc", hairCol.Text),
-                        new SqlParameter("@h", h),
-                        new SqlParameter("@bc", birthCity.SelectedValue),
-                        new SqlParameter("@rc", lastRes.SelectedValue),
-                        new SqlParameter("@ar", ar),
-                        new SqlParameter("@pl", pl));
-
-                    DataTable res = DBFunc.Select("SELECT MAX(IDCriminal) FROM Criminal");
-                    id = Convert.ToInt32(res.Rows[0][0]);
-                }
-
-                OtherFunc.SaveList("LanguageProfic", "IDCriminal", id, "IDLanguage", LanguageList);
-                OtherFunc.SaveList("Nationality", "IDCriminal", id, "IDCountry", NationalityList);
-                OtherFunc.SaveList("CriminalProfBelonging","IDCriminal", id, "IDProf", professionList);
-
                 DialogResult = DialogResult.OK;
-
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message);
             }
         }
 
@@ -371,47 +392,41 @@ namespace Interpol.Forms.admin
 
         private void groupsHistory_Click(object sender, EventArgs e)
         {
-            groups groupform = new groups(groups.CardMode.View, id);
-            groupform.ShowDialog();
-            
+            try
+            {
+                if (mode == CardMode.Add) return;
+                groups groupform = new groups(groups.CardMode.View, id);
+                groupform.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void changegroups_Click(object sender, EventArgs e)
         {
-            if (mode == CardMode.Add)
+            try
             {
-                if (!OtherFunc.CheckFilled(this, middleName, textBox1, Features, ArchiveReas, professionList, groupList))
+                if (mode == CardMode.Add)
                 {
-                    return;
+                    if (SaveCriminal())
+                    {
+                        DialogResult = DialogResult.OK;
+                    }
+
+                    mode = CardMode.Edit;
+                    Text = "Edit";
                 }
 
-                int.TryParse(height.Text, out int h);
-                object pl = string.IsNullOrWhiteSpace(currentPhoto) ? (object)DBNull.Value : currentPhoto;
-
-                DBFunc.UpdInsDel(
-                            "INSERT INTO Criminal (FirstNameCriminal, LastNameCriminal, " +
-                            "BirthDate, EyesColor, HairColor, Height, IDBirthCity, IDLastResidenceCity, PhotoLink) " +
-                            "VALUES (@fn, @ln, @bd, @ec, @hc, @h, @bc, @rc, @pl);",
-                            new SqlParameter("@fn", firstName.Text),
-                            new SqlParameter("@ln", lastName.Text),
-                            new SqlParameter("@bd", birthdate.Value.Date),
-                            new SqlParameter("@ec", eyeCol.Text),
-                            new SqlParameter("@hc", hairCol.Text),
-                            new SqlParameter("@h", h),
-                            new SqlParameter("@bc", birthCity.SelectedValue),
-                            new SqlParameter("@rc", lastRes.SelectedValue),
-                            new SqlParameter("@pl", pl));
-
-                DataTable res = DBFunc.Select("SELECT MAX(IDCriminal) FROM Criminal");
-                id = Convert.ToInt32(res.Rows[0][0]);
-
-                mode = CardMode.Edit;
-                Text = "Edit";
+                groups groupform = new groups(groups.CardMode.Edit, id);
+                groupform.ShowDialog();
+                LoadGroups();
             }
-
-            groups groupform = new groups(groups.CardMode.Edit, id);
-            groupform.ShowDialog();
-            LoadGroups();
+            catch(Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void changePhoto_Click(object sender, EventArgs e)

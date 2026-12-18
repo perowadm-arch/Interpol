@@ -261,6 +261,7 @@
             this.criminalsincase.Size = new System.Drawing.Size(765, 162);
             this.criminalsincase.TabIndex = 7;
             this.criminalsincase.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.criminalsincase_CellContentClick);
+            this.criminalsincase.SelectionChanged += new System.EventHandler(this.criminalsincase_SelectionChanged);
             // 
             // logoBox
             // 
