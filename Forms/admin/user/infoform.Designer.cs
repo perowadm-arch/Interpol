@@ -41,6 +41,7 @@
             this.comboBox1 = new System.Windows.Forms.ComboBox();
             this.label1 = new System.Windows.Forms.Label();
             this.logoBox = new System.Windows.Forms.PictureBox();
+            this.deletecase = new System.Windows.Forms.Button();
             this.cardPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.Cases)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.logoBox)).BeginInit();
@@ -48,6 +49,7 @@
             // 
             // cardPanel
             // 
+            this.cardPanel.Controls.Add(this.deletecase);
             this.cardPanel.Controls.Add(this.replaceButton);
             this.cardPanel.Controls.Add(this.addnewButton);
             this.cardPanel.Controls.Add(this.chooseCase);
@@ -67,7 +69,7 @@
             // 
             // replaceButton
             // 
-            this.replaceButton.Location = new System.Drawing.Point(466, 126);
+            this.replaceButton.Location = new System.Drawing.Point(451, 126);
             this.replaceButton.Name = "replaceButton";
             this.replaceButton.Size = new System.Drawing.Size(100, 33);
             this.replaceButton.TabIndex = 17;
@@ -91,9 +93,9 @@
             // 
             this.chooseCase.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.chooseCase.FormattingEnabled = true;
-            this.chooseCase.Location = new System.Drawing.Point(466, 99);
+            this.chooseCase.Location = new System.Drawing.Point(451, 99);
             this.chooseCase.Name = "chooseCase";
-            this.chooseCase.Size = new System.Drawing.Size(221, 21);
+            this.chooseCase.Size = new System.Drawing.Size(236, 21);
             this.chooseCase.TabIndex = 15;
             this.chooseCase.Visible = false;
             this.chooseCase.SelectedIndexChanged += new System.EventHandler(this.chooseCase_SelectedIndexChanged);
@@ -183,6 +185,16 @@
             this.logoBox.TabIndex = 6;
             this.logoBox.TabStop = false;
             // 
+            // deletecase
+            // 
+            this.deletecase.Location = new System.Drawing.Point(451, 226);
+            this.deletecase.Name = "deletecase";
+            this.deletecase.Size = new System.Drawing.Size(115, 42);
+            this.deletecase.TabIndex = 18;
+            this.deletecase.Text = "DELETE";
+            this.deletecase.UseVisualStyleBackColor = true;
+            this.deletecase.Click += new System.EventHandler(this.deletecase_Click);
+            // 
             // infoform
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
@@ -215,5 +227,6 @@
         private System.Windows.Forms.ComboBox chooseCase;
         private System.Windows.Forms.Button replaceButton;
         private System.Windows.Forms.Button addnewButton;
+        private System.Windows.Forms.Button deletecase;
     }
 }

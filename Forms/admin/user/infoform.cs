@@ -211,7 +211,7 @@ namespace Interpol.Forms.admin
 
                         var i = DBFunc.Select("SELECT MAX(IDUser) FROM Passwords");
 
-                        int newid = Convert.ToInt32(i.Rows[0]["IDUser"]);
+                        int newid = Convert.ToInt32(i.Rows[0][0]);
 
                         DBFunc.UpdInsDel(
                         "INSERT INTO DetectiveCase (IDUser, IDCase) VALUES (@id, @idcase)",
@@ -282,9 +282,10 @@ namespace Interpol.Forms.admin
                     return;
                 }
 
-                DBFunc.UpdInsDel("UPDATE DetectiveCase SET IDCase = @idcase WHERE IDUser = @id",
+                DBFunc.UpdInsDel("UPDATE DetectiveCase SET IDCase = @idcase WHERE IDUser = @id AND IDCase = @oldcase",
                 new SqlParameter("@id", id),
-                new SqlParameter("@idcase", chooseCase.SelectedValue));
+                new SqlParameter("@idcase", chooseCase.SelectedValue),
+                new SqlParameter("@oldcase", oldCaseId));
 
                 LoadCases();
             }
@@ -315,6 +316,35 @@ namespace Interpol.Forms.admin
                 DBFunc.UpdInsDel("INSERT INTO DetectiveCase (IDUser, IDCase) VALUES (@id, @idcase)",
                 new SqlParameter("@id", id),
                 new SqlParameter("@idcase", chooseCase.SelectedValue));
+
+                LoadCases();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        private void deletecase_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (Cases.CurrentRow == null)
+                {
+                    MessageBox.Show("Select a case");
+                    return;
+                }
+
+                if (MessageBox.Show("Unassign this detective from this case?", "Confirm", MessageBoxButtons.YesNo) != DialogResult.Yes)
+                {
+                    return;
+                }
+
+                int oldCaseId = Convert.ToInt32(Cases.CurrentRow.Cells["IDCase"].Value);
+
+                DBFunc.UpdInsDel("DELETE FROM DetectiveCase WHERE IDUser = @id AND IDCase = @idcase",
+                new SqlParameter("@id", id),
+                new SqlParameter("@idcase", oldCaseId));
 
                 LoadCases();
             }

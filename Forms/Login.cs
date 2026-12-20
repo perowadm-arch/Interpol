@@ -39,8 +39,8 @@ namespace Interpol
                 try
                 {
                     var table = DBFunc.Select(
-                        "SELECT TitleUser FROM Passwords WHERE Password = @pass",
-                        new SqlParameter("@pass", Password.Text));
+                        "SELECT IDUser, TitleUser FROM Passwords WHERE Password = @pass",
+                        new SqlParameter("@pass", Password.Text.Trim()));
 
                     if (table.Rows.Count == 0)
                     {
@@ -50,12 +50,13 @@ namespace Interpol
                         return;
                     }
 
-                    string role = table.Rows[0][0].ToString().Trim();
+                    int userId = Convert.ToInt32(table.Rows[0]["IDUser"]);
+                    string role = table.Rows[0]["TitleUser"].ToString().Trim();
 
                     Form next = null;
 
                     if (role == "Admin") next = new Adminf();
-                    else if (role == "Detective") next = new Detectivef();
+                    else if (role == "Detective") next = new Detectivef(userId);
                     else if (role == "Patrol") next = new Patrolf();
                     else if (role == "Analytic") next = new Analyticf();
 

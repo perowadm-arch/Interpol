@@ -28,7 +28,10 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea3 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Series series3 = new System.Windows.Forms.DataVisualization.Charting.Series();
             this.cardPanel = new System.Windows.Forms.Panel();
+            this.statisticsButt = new System.Windows.Forms.Button();
             this.button3 = new System.Windows.Forms.Button();
             this.groupsbutt = new System.Windows.Forms.Button();
             this.logoBox = new System.Windows.Forms.PictureBox();
@@ -40,14 +43,23 @@
             this.SearchBar = new System.Windows.Forms.TextBox();
             this.Search = new System.Windows.Forms.Label();
             this.clear = new System.Windows.Forms.Button();
+            this.diagPanel = new System.Windows.Forms.Panel();
+            this.button1 = new System.Windows.Forms.Button();
+            this.to = new System.Windows.Forms.DateTimePicker();
+            this.from = new System.Windows.Forms.DateTimePicker();
+            this.chart1 = new System.Windows.Forms.DataVisualization.Charting.Chart();
+            this.noData = new System.Windows.Forms.Label();
             this.cardPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.logoBox)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Table)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
+            this.diagPanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.chart1)).BeginInit();
             this.SuspendLayout();
             // 
             // cardPanel
             // 
+            this.cardPanel.Controls.Add(this.statisticsButt);
             this.cardPanel.Controls.Add(this.button3);
             this.cardPanel.Controls.Add(this.groupsbutt);
             this.cardPanel.Controls.Add(this.logoBox);
@@ -56,6 +68,16 @@
             this.cardPanel.Name = "cardPanel";
             this.cardPanel.Size = new System.Drawing.Size(217, 543);
             this.cardPanel.TabIndex = 0;
+            // 
+            // statisticsButt
+            // 
+            this.statisticsButt.Location = new System.Drawing.Point(22, 243);
+            this.statisticsButt.Name = "statisticsButt";
+            this.statisticsButt.Size = new System.Drawing.Size(172, 29);
+            this.statisticsButt.TabIndex = 13;
+            this.statisticsButt.Text = "STATISTICS";
+            this.statisticsButt.UseVisualStyleBackColor = true;
+            this.statisticsButt.Click += new System.EventHandler(this.statisticsButt_Click);
             // 
             // button3
             // 
@@ -163,10 +185,77 @@
             this.clear.UseVisualStyleBackColor = true;
             this.clear.Click += new System.EventHandler(this.clear_Click);
             // 
+            // diagPanel
+            // 
+            this.diagPanel.Controls.Add(this.noData);
+            this.diagPanel.Controls.Add(this.button1);
+            this.diagPanel.Controls.Add(this.to);
+            this.diagPanel.Controls.Add(this.from);
+            this.diagPanel.Controls.Add(this.chart1);
+            this.diagPanel.Location = new System.Drawing.Point(238, 12);
+            this.diagPanel.Name = "diagPanel";
+            this.diagPanel.Size = new System.Drawing.Size(679, 530);
+            this.diagPanel.TabIndex = 16;
+            this.diagPanel.Visible = false;
+            this.diagPanel.Paint += new System.Windows.Forms.PaintEventHandler(this.diagPanel_Paint);
+            // 
+            // button1
+            // 
+            this.button1.Location = new System.Drawing.Point(499, 478);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(172, 29);
+            this.button1.TabIndex = 20;
+            this.button1.Text = "TO ARTICLES STATISTICS >";
+            this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.button1_Click);
+            // 
+            // to
+            // 
+            this.to.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.to.Location = new System.Drawing.Point(204, 480);
+            this.to.Name = "to";
+            this.to.Size = new System.Drawing.Size(171, 20);
+            this.to.TabIndex = 19;
+            this.to.ValueChanged += new System.EventHandler(this.to_ValueChanged);
+            // 
+            // from
+            // 
+            this.from.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.from.Location = new System.Drawing.Point(3, 480);
+            this.from.Name = "from";
+            this.from.Size = new System.Drawing.Size(171, 20);
+            this.from.TabIndex = 18;
+            this.from.ValueChanged += new System.EventHandler(this.from_ValueChanged);
+            // 
+            // chart1
+            // 
+            chartArea3.Name = "ChartArea1";
+            this.chart1.ChartAreas.Add(chartArea3);
+            this.chart1.Location = new System.Drawing.Point(3, 3);
+            this.chart1.Name = "chart1";
+            series3.ChartArea = "ChartArea1";
+            series3.Name = "Series1";
+            this.chart1.Series.Add(series3);
+            this.chart1.Size = new System.Drawing.Size(673, 458);
+            this.chart1.TabIndex = 17;
+            this.chart1.Text = "chart1";
+            this.chart1.Click += new System.EventHandler(this.chart1_Click);
+            // 
+            // noData
+            // 
+            this.noData.AutoSize = true;
+            this.noData.Location = new System.Drawing.Point(230, 192);
+            this.noData.Name = "noData";
+            this.noData.Size = new System.Drawing.Size(156, 13);
+            this.noData.TabIndex = 21;
+            this.noData.Text = "NO DATA FOR THAT PERIOD";
+            this.noData.Visible = false;
+            // 
             // Analyticf
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.ClientSize = new System.Drawing.Size(1073, 567);
+            this.Controls.Add(this.diagPanel);
             this.Controls.Add(this.clear);
             this.Controls.Add(this.Search);
             this.Controls.Add(this.SearchBar);
@@ -183,6 +272,9 @@
             ((System.ComponentModel.ISupportInitialize)(this.logoBox)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.Table)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
+            this.diagPanel.ResumeLayout(false);
+            this.diagPanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.chart1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -202,5 +294,12 @@
         private System.Windows.Forms.TextBox SearchBar;
         private System.Windows.Forms.Label Search;
         private System.Windows.Forms.Button clear;
+        private System.Windows.Forms.Button statisticsButt;
+        private System.Windows.Forms.Panel diagPanel;
+        private System.Windows.Forms.DataVisualization.Charting.Chart chart1;
+        private System.Windows.Forms.DateTimePicker from;
+        private System.Windows.Forms.DateTimePicker to;
+        private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.Label noData;
     }
 }

@@ -122,16 +122,17 @@ namespace Interpol.Forms
             try
             {
                 LoadUsers();
+                addButton.Visible = true;
+                editButton.Visible = true;
+                moreButton.Visible = true;
+                delButton.Visible = true;
             }
             catch(Exception ex)
             {
                 MessageBox.Show(ex.Message);
             }
 
-            addButton.Visible = true;
-            editButton.Visible = true;
-            moreButton.Visible = true;
-            delButton.Visible = true;
+            
 
             
         }
@@ -141,6 +142,11 @@ namespace Interpol.Forms
             try
             {
                 LoadCriminals();
+
+                addButton.Visible = true;
+                editButton.Visible = true;
+                moreButton.Visible = true;
+                delButton.Visible = true;
             }
             catch (Exception ex)
             {
@@ -149,10 +155,6 @@ namespace Interpol.Forms
 
             currentView = "criminals";
 
-            addButton.Visible = true;
-            editButton.Visible = true;
-            moreButton.Visible = true;
-            delButton.Visible = true;
             
         }
 
@@ -163,16 +165,17 @@ namespace Interpol.Forms
             try
             {
                 LoadCases();
+                addButton.Visible = true;
+                editButton.Visible = true;
+                moreButton.Visible = true;
+                delButton.Visible = true;
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message);
             }
 
-            addButton.Visible = true;
-            editButton.Visible = true;
-            moreButton.Visible = true;
-            delButton.Visible = true;
+            
         }
 
         private void Table_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -182,23 +185,29 @@ namespace Interpol.Forms
 
         private void Table_SelectionChanged(object sender, EventArgs e)
         {
-            
-
-            if(currentView == "criminals")
+            try
             {
-                if (Table.CurrentRow == null) return;
+
+                if (currentView == "criminals")
+                {
+                    if (Table.CurrentRow == null) return;
 
 
 
-                string PhotoLink = Table.CurrentRow.Cells["PhotoLink"].Value.ToString().Trim();
-                OtherFunc.LoadPhoto(pictureBox1, PhotoLink);
-                this.Width = 1090;
-                pictureBox1.Visible = true;
+                    string PhotoLink = Convert.ToString(Table.CurrentRow.Cells["PhotoLink"].Value).Trim();
+                    OtherFunc.LoadPhoto(pictureBox1, PhotoLink);
+                    this.Width = 1090;
+                    pictureBox1.Visible = true;
+                }
+                else
+                {
+                    pictureBox1.Visible = false;
+                    this.Width = 950;
+                }
             }
-            else
+            catch (Exception ex)
             {
-                pictureBox1.Visible = false;
-                this.Width = 950;
+                MessageBox.Show(ex.Message);
             }
         }
 
@@ -429,20 +438,27 @@ namespace Interpol.Forms
         {
             string text = SearchBar.Text.Trim();
 
-            switch (currentView)
+            try
             {
-                case "users":
-                    LoadUsers(text);
-                    break;
-                case "criminals":
-                    LoadCriminals(text);
-                    break;
-                case "cases":
-                    LoadCases(text);
-                    break;
-                case "groups":
-                    LoadGroups(text);
-                    break;
+                switch (currentView)
+                {
+                    case "users":
+                        LoadUsers(text);
+                        break;
+                    case "criminals":
+                        LoadCriminals(text);
+                        break;
+                    case "cases":
+                        LoadCases(text);
+                        break;
+                    case "groups":
+                        LoadGroups(text);
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
             }
         }
     }

@@ -273,6 +273,7 @@ namespace Interpol.Forms.admin
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message);
+                return false;
             }
         }
 

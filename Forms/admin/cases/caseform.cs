@@ -237,19 +237,27 @@ namespace Interpol.Forms.admin.cases
                         return;
                     }
 
-                    int idcrim = Convert.ToInt32(criminalsincase.CurrentRow.Cells["IDCriminal"].Value);
+                    DataTable crims = DBFunc.Select("SELECT IDCriminal FROM CaseInfo WHERE IDCase = @case", new SqlParameter("@case", id));
 
-                    chooseCrim2 chcr = new chooseCrim2(idcrim, id);
-                    chcr.ShowDialog();
-
-                    if (chcr.DialogResult != DialogResult.OK)
+                    foreach (DataRow row in crims.Rows)
                     {
-                        return;
-                    }
-                    string role = chcr.role;
-                    string result = chcr.result;
+                        int idcrim = Convert.ToInt32(row["IDCriminal"]);
 
-                    DBFunc.UpdInsDel("UPDATE CaseInfo SET CriminalStatus = @role, StatusResultCase = @res WHERE IDCase = @case AND IDCriminal = @id", new SqlParameter("@id", idcrim), new SqlParameter("@case", id), new SqlParameter("@role", role), new SqlParameter("@res", result));
+                        chooseCrim2 chcr = new chooseCrim2(idcrim, id);
+                        chcr.ShowDialog();
+
+                        if (chcr.DialogResult != DialogResult.OK)
+                        {
+                            return;
+                        }
+
+                        string role = chcr.role;
+                        string result = chcr.result;
+
+                        DBFunc.UpdInsDel("UPDATE CaseInfo SET CriminalStatus = @role, StatusResultCase = @res WHERE IDCase = @case AND IDCriminal = @id", new SqlParameter("@id", idcrim), new SqlParameter("@case", id), new SqlParameter("@role", role), new SqlParameter("@res", result));
+
+                    }
+
                     DBFunc.UpdInsDel("UPDATE CrimeCase SET StatusResult = @status, CaseClosing = @cc WHERE IDCase = @case", new SqlParameter("@case", id), new SqlParameter("@status", statusCase), new SqlParameter("@cc", DateTime.Today));
 
                     caseClosing.Checked = true;

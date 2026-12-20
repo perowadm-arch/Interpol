@@ -44,10 +44,16 @@ namespace Interpol.Classes
             ApplyToControls(form.Controls);
 
             var card = form.Controls.Find("cardPanel", true).OfType<Panel>().FirstOrDefault();
+            var card2 = form.Controls.Find("diagPanel", true).OfType<Panel>().FirstOrDefault();
             if (card != null)
             {
                 StyleCard(card);
-                //CenterCard(card);
+
+            }
+            if (card2 != null)
+            {
+                StyleCard(card2);
+
             }
 
             var logo = form.Controls.Find("logoBox", true).OfType<PictureBox>().FirstOrDefault();

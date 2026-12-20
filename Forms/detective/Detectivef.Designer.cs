@@ -34,15 +34,13 @@
             this.logoBox = new System.Windows.Forms.PictureBox();
             this.button2 = new System.Windows.Forms.Button();
             this.Table = new System.Windows.Forms.DataGridView();
-            this.addButton = new System.Windows.Forms.Button();
-            this.editButton = new System.Windows.Forms.Button();
             this.moreButton = new System.Windows.Forms.Button();
-            this.delButton = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.SearchBar = new System.Windows.Forms.TextBox();
             this.Search = new System.Windows.Forms.Label();
             this.clear = new System.Windows.Forms.Button();
+            this.editButton = new System.Windows.Forms.Button();
             this.cardPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.logoBox)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Table)).BeginInit();
@@ -109,31 +107,9 @@
             this.Table.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.Table_CellContentClick);
             this.Table.SelectionChanged += new System.EventHandler(this.Table_SelectionChanged);
             // 
-            // addButton
-            // 
-            this.addButton.Location = new System.Drawing.Point(235, 492);
-            this.addButton.Name = "addButton";
-            this.addButton.Size = new System.Drawing.Size(164, 50);
-            this.addButton.TabIndex = 7;
-            this.addButton.Text = "ADD";
-            this.addButton.UseVisualStyleBackColor = true;
-            this.addButton.Visible = false;
-            this.addButton.Click += new System.EventHandler(this.addButton_Click);
-            // 
-            // editButton
-            // 
-            this.editButton.Location = new System.Drawing.Point(405, 492);
-            this.editButton.Name = "editButton";
-            this.editButton.Size = new System.Drawing.Size(164, 50);
-            this.editButton.TabIndex = 8;
-            this.editButton.Text = "EDIT";
-            this.editButton.UseVisualStyleBackColor = true;
-            this.editButton.Visible = false;
-            this.editButton.Click += new System.EventHandler(this.editButton_Click);
-            // 
             // moreButton
             // 
-            this.moreButton.Location = new System.Drawing.Point(575, 492);
+            this.moreButton.Location = new System.Drawing.Point(745, 492);
             this.moreButton.Name = "moreButton";
             this.moreButton.Size = new System.Drawing.Size(164, 50);
             this.moreButton.TabIndex = 9;
@@ -141,17 +117,6 @@
             this.moreButton.UseVisualStyleBackColor = true;
             this.moreButton.Visible = false;
             this.moreButton.Click += new System.EventHandler(this.moreButton_Click);
-            // 
-            // delButton
-            // 
-            this.delButton.Location = new System.Drawing.Point(745, 492);
-            this.delButton.Name = "delButton";
-            this.delButton.Size = new System.Drawing.Size(164, 50);
-            this.delButton.TabIndex = 10;
-            this.delButton.Text = "DELETE";
-            this.delButton.UseVisualStyleBackColor = true;
-            this.delButton.Visible = false;
-            this.delButton.Click += new System.EventHandler(this.delButton_Click);
             // 
             // label1
             // 
@@ -199,19 +164,28 @@
             this.clear.UseVisualStyleBackColor = true;
             this.clear.Click += new System.EventHandler(this.clear_Click);
             // 
+            // editButton
+            // 
+            this.editButton.Location = new System.Drawing.Point(575, 492);
+            this.editButton.Name = "editButton";
+            this.editButton.Size = new System.Drawing.Size(164, 50);
+            this.editButton.TabIndex = 16;
+            this.editButton.Text = "EDIT";
+            this.editButton.UseVisualStyleBackColor = true;
+            this.editButton.Visible = false;
+            this.editButton.Click += new System.EventHandler(this.editButton_Click);
+            // 
             // Detectivef
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.ClientSize = new System.Drawing.Size(1073, 567);
+            this.Controls.Add(this.editButton);
             this.Controls.Add(this.clear);
             this.Controls.Add(this.Search);
             this.Controls.Add(this.SearchBar);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.label1);
-            this.Controls.Add(this.delButton);
             this.Controls.Add(this.moreButton);
-            this.Controls.Add(this.editButton);
-            this.Controls.Add(this.addButton);
             this.Controls.Add(this.Table);
             this.Controls.Add(this.cardPanel);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
@@ -234,15 +208,13 @@
         private System.Windows.Forms.Button button2;
         private System.Windows.Forms.PictureBox logoBox;
         private System.Windows.Forms.DataGridView Table;
-        private System.Windows.Forms.Button addButton;
-        private System.Windows.Forms.Button editButton;
         private System.Windows.Forms.Button moreButton;
-        private System.Windows.Forms.Button delButton;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Button groupsbutt;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.TextBox SearchBar;
         private System.Windows.Forms.Label Search;
         private System.Windows.Forms.Button clear;
+        private System.Windows.Forms.Button editButton;
     }
 }
