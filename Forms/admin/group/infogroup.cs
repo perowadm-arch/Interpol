@@ -59,9 +59,9 @@ namespace Interpol.Forms.admin.group
                 this.Height = 489;
                 this.cardPanel.Height = 426;
                 changePer.Visible = false;
-                saveButton.Visible = false;
                 delete.Visible = false;
                 addbutt.Visible = false;
+                saveButton.Visible = true;
             }
 
         }

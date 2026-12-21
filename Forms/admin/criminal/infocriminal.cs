@@ -1,5 +1,6 @@
 ﻿using Interpol.Classes;
 using Interpol.Forms.admin.criminal;
+using Interpol.Forms.admin.group;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -319,7 +320,14 @@ namespace Interpol.Forms.admin
 
         private void deathdate_ValueChanged(object sender, EventArgs e)
         {
-
+            if (deathdate.Checked)
+            {
+                ArchiveReas.SelectedItem = "Dead";
+            }
+            else if (ArchiveReas.Text == "Dead")
+            {
+                ArchiveReas.SelectedItem = "";
+            }
         }
 
         private void birthCity_SelectedIndexChanged(object sender, EventArgs e)
@@ -411,18 +419,33 @@ namespace Interpol.Forms.admin
             {
                 if (mode == CardMode.Add)
                 {
-                    if (SaveCriminal())
+                    if (!SaveCriminal())
                     {
-                        DialogResult = DialogResult.OK;
+                        return;
                     }
 
+                    groups groupform = new groups(groups.CardMode.Edit, id);
+                    groupform.ShowDialog();
+
+                    this.Hide();
+                    infocriminal infcr = new infocriminal(infocriminal.CardMode.Edit, id);
+                    infcr.ShowDialog();
+                    
+                    this.DialogResult = DialogResult.OK;
+                    this.Close();
+                    
+                    LoadGroups();
+                    
                     mode = CardMode.Edit;
                     Text = "Edit";
                 }
-
-                groups groupform = new groups(groups.CardMode.Edit, id);
-                groupform.ShowDialog();
-                LoadGroups();
+                else
+                {
+                    groups groupform = new groups(groups.CardMode.Edit, id);
+                    groupform.ShowDialog();
+                    LoadGroups();
+                }
+               
             }
             catch(Exception ex)
             {
