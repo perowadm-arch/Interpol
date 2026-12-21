@@ -32,7 +32,13 @@ namespace Interpol.Forms.admin
 
             comboBox1.Items.AddRange(new object[] { "Admin", "Detective", "Patrol", "Analytic" });
 
-            
+            deletecase.Visible = false;
+            replaceButton.Visible = false;
+            addnewButton.Visible = false;
+            label3.Visible = false;
+            chooseCase.Visible = false;
+            Cases.Visible = false;
+            labelCases.Visible = false;
 
             if (mode == CardMode.View)
             {
@@ -40,6 +46,7 @@ namespace Interpol.Forms.admin
                 comboBox1.Enabled = false; 
                 textBox1.ReadOnly = true; 
                 saveButton.Visible = false;
+                
                 Text = "Information";
             }
             else if(mode == CardMode.Edit)
@@ -47,12 +54,14 @@ namespace Interpol.Forms.admin
                 LoadData();
                 Text = "Edit";
                 saveButton.Visible = true;
+                
+
             }
             else
             {
                 Text = "Add";
                 saveButton.Visible = true;
-
+              
             }
         }
 
@@ -87,6 +96,7 @@ namespace Interpol.Forms.admin
                 Cases.Columns["IDCase"].Visible = false;
                 Cases.Visible = true;
                 labelCases.Visible = true;
+                
             }
             catch(Exception ex)
             {
@@ -112,9 +122,11 @@ namespace Interpol.Forms.admin
                     {
                         replaceButton.Visible = true;
                         addnewButton.Visible = true;
+                        deletecase.Visible = true;
                     }
                     else
                     {
+                        deletecase.Visible = false;
                         replaceButton.Visible = false;
                         addnewButton.Visible = false;
                     }
@@ -126,6 +138,7 @@ namespace Interpol.Forms.admin
                 chooseCase.Visible = false;
                 replaceButton.Visible = false;
                 addnewButton.Visible = false;
+                deletecase.Visible = false;
             }
 
         }
