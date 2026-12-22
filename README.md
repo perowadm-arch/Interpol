@@ -12,7 +12,7 @@ Interpol database for storing, changing, deleting and searching information abou
 1. Install project .zip file and unpack it.
 2. Open SQL Server Management Studio and connect to server localhost\SQLEXPRESS.
 3. Click with rmb Databases → Attach → Add and choose file Interpol.mdf.
-4. Start Interpol.exe from the folder Release.
+4. Start Interpol.exe from the unpacked folder.
 5. Enter the password.
 
 ##Passwords
